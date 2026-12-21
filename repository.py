@@ -6,6 +6,7 @@ from flask import current_app
 
 
 def create_link(target_url: str) -> str:
+    counter = 0
     for _ in range(5):
         try:
             db = database.get_db()
@@ -19,4 +20,6 @@ def create_link(target_url: str) -> str:
             return code
         except sqlite3.IntegrityError:
             db.rollback()
-            raise RuntimeError("Не удалось сгенерировать уникальный код")
+            counter += 1
+    if counter == 5:
+        raise RuntimeError("Не удалось сгенерировать уникальный код")

@@ -5,12 +5,14 @@ from repository import create_link
 import database
 import tomllib
 
+DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent / "config.toml"
+
 
 def error_response(code, message, status):
     return jsonify({"error": {"code": code, "message": message}}), status
 
 
-def load_config(path: str = "config.toml") -> dict:
+def load_config(path: str | Path = DEFAULT_CONFIG_PATH) -> dict:
     with open(Path(__file__).resolve().parent / path, "rb") as f:
         raw = tomllib.load(f)
     cfg = {k.upper(): v for k, v in raw.items()}
@@ -65,13 +67,14 @@ def register_routes(app: Flask) -> None:
             return invalid_url
         try:
             parsed = urlparse(target_url)
-        except:
+        except ValueError:
             return invalid_url
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
             return invalid_url
-
-        code = create_link(target_url)
-
+        try:
+            code = create_link(target_url)
+        except RuntimeError:
+            return error_response("internal_error", "Внутренняя ошибка сервиса", 500)
         return jsonify(
             {
                 "code": code,

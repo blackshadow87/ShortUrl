@@ -5,5 +5,5 @@
 ## Запуск
 
 ```bash
-uvicorn main:app --interface wsgi
+uv run uvicorn "main:create_app" --factory --reload --interface wsgi
 ```
